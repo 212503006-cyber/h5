@@ -441,6 +441,44 @@
             .scroll-arrow svg { width: 22px; height: 30px; }
         }
 
+        /* 手机横屏使用居中的 16:9 画布；电脑布局维持原有尺寸规则 */
+        @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+            .page-container {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: min(100vw, calc(100vh * 16 / 9));
+                height: min(100vh, calc(100vw * 9 / 16));
+                aspect-ratio: 16 / 9;
+                transform: translate(-50%, -50%);
+            }
+            @supports (height: 100svh) {
+                .page-container {
+                    width: min(100vw, calc(100svh * 16 / 9));
+                    height: min(100svh, calc(100vw * 9 / 16));
+                }
+            }
+        }
+
+        /* 竖屏时提示旋转设备，互动场景保持横向构图 */
+        @media (pointer: coarse) and (orientation: portrait) and (max-width: 768px) {
+            body::after {
+                content: "↻　请将手机横屏观看";
+                position: fixed;
+                inset: 0;
+                z-index: 9999;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 24px;
+                background: #08090b;
+                color: #ead8b3;
+                font: 20px "HuiwenMincho", "Songti SC", "STSong", serif;
+                letter-spacing: 2px;
+                text-align: center;
+            }
+        }
+
     </style>
 </head>
 <body>
