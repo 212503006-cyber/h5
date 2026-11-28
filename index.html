@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>物语长征——不灭的信仰</title>
+    <style>
+        @font-face {
+            font-family: "HuiwenMincho";
+            src: url("./HuiwenMincho.woff2") format("woff2"),
+                 url("./HuiwenMincho.ttf") format("truetype");
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { width: 100%; height: 100%; overflow: hidden; background: #000; }
+
+        .page-container { position: relative; width: 100%; height: 100vh; overflow: hidden; }
+
+        /* 第一页：标题页 */
+        #page1 {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 10; transition: opacity 0.8s ease-out;
+        }
+        #page1.hidden { opacity: 0; pointer-events: none; }
+
+        .background-image {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('images/background.png');
+            background-size: cover; background-position: center; z-index: 1;
+        }
+
+        .title-container {
+            position: absolute; top: 47%; left: 50%;
+            transform: translate(-50%, -50%); z-index: 10;
+            text-align: center; width: 90%; max-width: 950px;
+        }
+        .main-title-area { position: relative; display: inline-block; }
+        .calligraphy-text {
+            position: relative; width: 100%; max-width: 750px;
+            height: auto; margin: 0 auto;
+        }
+        .calligraphy-text img {
+            width: 100%; height: auto; display: block;
+            opacity: 0; animation: fadeInCalligraphy 2s ease-in forwards;
+            animation-delay: 0.5s;
+        }
+        .subtitle-image {
+            position: relative; width: 55%; max-width: 400px;
+            height: auto; margin: -15px auto 0;
+        }
+        .subtitle-image img {
+            width: 100%; height: auto; display: block;
+            opacity: 0; animation: fadeInCalligraphy 2s ease-in forwards;
+            animation-delay: 1.5s;
+        }
+        @keyframes fadeInCalligraphy { 0% { opacity: 0; } 100% { opacity: 1; } }
+
+        /* mc-slot 主题变量 */
+        :root {
+            --lamp: #E8B36A;
+            --paper: #E2C893;
+            --gold-line: rgba(224,196,138,.28);
+            --gold-line-hover: rgba(248,236,206,.66);
+        }
+
+        /* 点击进入按钮 */
+        .enter-btn {
+            position: absolute; bottom: 50px; left: 50%;
+            transform: translateX(-50%); z-index: 10; cursor: pointer;
+            opacity: 0;
+            animation: arrowAppear 1s ease-out forwards;
+            animation-delay: 3.5s;
+            padding: 14px 44px;
+            border: 1px solid var(--gold-line);
+            border-radius: 14px;
+            background: linear-gradient(102deg, rgba(26,19,12,.8), rgba(74,50,28,.4) 46%, rgba(22,16,11,.78));
+            box-shadow: inset 0 1px 0 rgba(255,235,190,.09), 0 14px 26px rgba(0,0,0,.45);
+            color: var(--paper);
+            font-family: "HuiwenMincho","Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;
+            font-size: 18px;
+            letter-spacing: 6px;
+            transition: border-color .35s, box-shadow .35s;
+        }
+        .enter-btn::before {
+            content:""; position:absolute; inset:6px; border-radius:10px;
+            border:1px dashed rgba(224,196,138,.2); pointer-events:none;
+        }
+        .enter-btn:hover {
+            border-color: var(--gold-line-hover);
+            box-shadow: 0 0 0 1px rgba(248,236,206,.1), 0 0 30px rgba(232,179,106,.2), inset 0 1px 0 rgba(255,235,190,.2);
+        }
+        .scroll-arrow { display: none; }
+        @keyframes arrowAppear {
+            0% { opacity: 0; transform: translateX(-50%) translateY(30px); }
+            100% { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+        @keyframes bounceArrow {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-20px); }
+        }
+
+        /* 第二页：博物馆页 */
+        #page2 {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 5; opacity: 0; transition: opacity 0.8s ease-in;
+        }
+        #page2.active { opacity: 1; z-index: 15; }
+
+        .museum-image {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-size: cover; background-position: center;
+            opacity: 0; z-index: 1;
+        }
+        .museum-image.active { opacity: 1; z-index: 2; }
+        .museum-image.fade-out { opacity: 0; transition: opacity 2s ease-in-out; }
+        .museum-image.fade-in { opacity: 1; transition: opacity 2s ease-in-out; }
+
+        #img1 { background-image: url('images/museum-1.png'); }
+        #img2 { background-image: url('images/museum-2.png'); }
+        #img3 { background-image: url('images/museum-3.png'); }
+        #img4 { background-image: url('images/museum-4.jpg'); }
+
+        /* 文物对话：一闪黑 + 整体变暗 */
+        .black-flash {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 60; background: #000; opacity: 0; pointer-events: none;
+        }
+        .black-flash.on { animation: blackFlash 1.2s ease-out forwards; }
+        @keyframes blackFlash {
+            0%   { opacity: 0; }
+            12%  { opacity: 1; }
+            34%  { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .scene-scrim {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 30; background: #050403; opacity: 0; pointer-events: none;
+            transition: opacity 1.4s ease;
+        }
+        .scene-scrim.on { opacity: 0.68; }
+        .scene-scrim.prompt-bright { opacity: 0.40; }
+
+        /* 北斗七星文物 */
+        .dipper-layer {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 55; pointer-events: none;
+            transition: opacity 1s ease;
+        }
+        .dipper-layer.gone { opacity: 0; }
+
+        .dipper-lines { display: none; }
+        .dipper-lines polyline {
+            fill: none;
+            stroke: rgba(232,179,106,.26);
+            stroke-width: 1;
+            stroke-dasharray: 100;
+            stroke-dashoffset: 100;
+            transition: stroke-dashoffset 2.4s ease-in-out .2s;
+        }
+        .dipper-layer.drawn .dipper-lines polyline { stroke-dashoffset: 0; }
+
+        .artifact-slot {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            width: clamp(34px, 7vw, 84px);
+            height: clamp(34px, 7vw, 84px);
+            display: flex; align-items: center; justify-content: center;
+        }
+        /* 纯黑剪影，只有边缘一圈白光 */
+        .artifact-slot img {
+            max-width: 100%; max-height: 100%; width: auto; height: auto;
+            opacity: 0; transform: scale(0.5);
+            transition: opacity .9s ease, transform .9s cubic-bezier(.2,.9,.3,1.15);
+            filter: brightness(0)
+                    drop-shadow(0 0 3px rgba(255,255,255,.40))
+                    drop-shadow(0 0 9px rgba(255,255,255,.14));
+        }
+        .artifact-slot.on img { opacity: 1; transform: scale(1); }
+        .artifact-slot.speaking img { animation: rimPulse 1.2s ease-in-out infinite; }
+        @keyframes rimPulse {
+            0%, 100% {
+                filter: brightness(0)
+                        drop-shadow(0 0 3px rgba(255,255,255,.45))
+                        drop-shadow(0 0 9px rgba(255,255,255,.15));
+            }
+            50% {
+                filter: brightness(0)
+                        drop-shadow(0 0 8px rgba(255,255,255,.95))
+                        drop-shadow(0 0 20px rgba(226,238,255,.55));
+            }
+        }
+
+        /* 物品旁的气泡 */
+        .artifact-dialog {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 70; display: none;
+        }
+        .artifact-dialog.show { display: block; cursor: pointer; }
+
+        .case-pulse {
+            position: absolute; inset: 0; z-index: 64; pointer-events: none;
+            background: url('images/museum-4.jpg') center / cover no-repeat;
+            clip-path: polygon(79.5% 57.6%, 84.7% 57.6%, 84.8% 69.9%, 84.5% 70.7%, 79.3% 70.7%, 79.4% 68.2%);
+            opacity: 0; filter: brightness(1.75) sepia(.3) saturate(1.25);
+        }
+        .case-pulse.ready { animation: artifactFlicker 1.05s ease-in-out infinite; }
+        @keyframes artifactFlicker {
+            0%, 100% { opacity: .08; }
+            42% { opacity: .88; }
+            58% { opacity: .22; }
+            76% { opacity: .78; }
+        }
+        .case-hotspot {
+            position: absolute; left: 79.2%; top: 57.2%; width: 5.8%; height: 13.8%;
+            z-index: 65; padding: 0; border: 0; background: transparent;
+            opacity: 0; pointer-events: none; cursor: pointer;
+        }
+        .case-hotspot.ready { pointer-events: auto; }
+        .case-hotspot:focus-visible { outline: 2px solid rgba(232,179,106,.9); }
+
+        .video-scene {
+            position: absolute; inset: 0; z-index: 90; overflow: hidden;
+            background: #000; opacity: 0; visibility: hidden; pointer-events: none;
+            transition: opacity .9s ease, visibility 0s linear .9s;
+        }
+        .video-scene.active {
+            opacity: 1; visibility: visible; pointer-events: auto;
+            transition: opacity .9s ease;
+        }
+        .video-scene video {
+            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+            transition: opacity 1.2s ease;
+        }
+        .video-scene #arrivalPhoto {
+            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+            opacity: 0; pointer-events: none; transition: opacity .9s ease;
+        }
+        .video-scene.show-arrival video { opacity: 0; transition: none; }
+        .video-scene.show-arrival #arrivalPhoto { opacity: 1; }
+        .video-scene #litShowcase {
+            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+            opacity: 0; pointer-events: none; transition: opacity .9s ease;
+        }
+        .video-scene.show-lit #arrivalPhoto { opacity: 0; transition: none; }
+        .video-scene.show-lit #litShowcase { opacity: 1; }
+        .video-scene.to-black video {
+            opacity: 0; transition: none;
+        }
+        .arrival-drop-zone {
+            position: absolute; left: 33%; top: 47%; width: 39%; height: 34%;
+            z-index: 2; pointer-events: none;
+        }
+        .hand-dragger {
+            position: absolute; right: 2%; bottom: 3%; z-index: 6;
+            height: min(40vh, 380px); width: auto; padding: 0; border: 0;
+            background: transparent; opacity: 0; pointer-events: none;
+            cursor: grab; touch-action: none; transform-origin: 50% 90%;
+            transition: opacity .55s ease, transform .25s ease;
+        }
+        .hand-dragger.ready { opacity: 1; pointer-events: auto; }
+        .hand-dragger.dragging { cursor: grabbing; z-index: 9; transition: none; transform: scale(1.04); }
+        .hand-dragger img { display: block; width: auto; height: 100%; pointer-events: none; }
+        .hand-prompt {
+            position: absolute; right: 2.3%; bottom: calc(min(40vh, 380px) + 6vh); z-index: 6;
+            display: flex; align-items: center; gap: 9px; max-width: 44vw;
+            color: #fff0d1; font: 600 clamp(22px, 2.3vw, 34px) "HuiwenMincho","Songti SC","STSong","SimSun",serif;
+            letter-spacing: 3px; line-height: 1.4; text-align: left;
+            opacity: 0; pointer-events: none; transform: translateY(9px);
+            transition: opacity .5s ease, transform .5s ease;
+            text-shadow: 0 2px 5px rgba(0,0,0,.95), 0 0 16px rgba(232,179,106,.5);
+        }
+        .hand-prompt.ready { opacity: 1; transform: translateY(0); animation: hintFloat 1.8s ease-in-out infinite; }
+        .hand-prompt-copy { display: flex; flex-direction: column; gap: 1px; }
+        .hand-prompt-action { color: #f0bd77; font-size: 1.08em; }
+        @keyframes hintFloat { 50% { transform: translateY(-7px); } }
+        .arrival-flash {
+            position: absolute; inset: 0; z-index: 10; background: #000;
+            opacity: 0; pointer-events: none;
+        }
+        .arrival-flash.on { animation: arrivalFlash .48s ease-out forwards; }
+        @keyframes arrivalFlash {
+            0% { opacity: 0; } 16%, 56% { opacity: 1; } 100% { opacity: 0; }
+        }
+        #showcasePulse {
+            position: absolute; inset: 0; z-index: 3; pointer-events: none;
+            background: url('images/showcase-lit.png') center / cover no-repeat;
+            clip-path: polygon(33.8% 48.8%, 72% 48.8%, 72% 80.5%, 33.8% 80.5%);
+            opacity: 0; filter: brightness(1.65) saturate(1.16);
+        }
+        #showcasePulse.ready { animation: showcaseFlicker 1s ease-in-out infinite; }
+        @keyframes showcaseFlicker {
+            0%, 100% { opacity: .08; }
+            38% { opacity: .86; }
+            57% { opacity: .18; }
+            76% { opacity: .72; }
+        }
+        #showcaseHotspot {
+            position: absolute; left: 33.8%; top: 48.8%; width: 38.2%; height: 31.7%;
+            z-index: 4; border: 0; background: transparent; opacity: 0;
+            pointer-events: none; cursor: pointer;
+        }
+        #showcaseHotspot.ready { pointer-events: auto; }
+        #showcaseHotspot:focus-visible { outline: 2px solid rgba(248,224,174,.85); }
+        .loading-screen {
+            position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 22px;
+            background: rgba(7,8,11,.96); color: #ead8b3; opacity: 0; visibility: hidden;
+            pointer-events: none; transition: opacity .65s ease, visibility 0s linear .65s;
+        }
+        .loading-screen.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .65s ease; }
+        .loading-ring {
+            width: 48px; height: 48px; border: 2px solid rgba(232,179,106,.2);
+            border-top-color: #e8b36a; border-radius: 50%; animation: loadingSpin 1s linear infinite;
+        }
+        @keyframes loadingSpin { to { transform: rotate(360deg); } }
+        .loading-copy { font: 22px "HuiwenMincho","Songti SC","STSong","SimSun",serif; letter-spacing: 4px; }
+        .loading-track { width: min(240px, 42vw); height: 2px; background: rgba(232,179,106,.2); overflow: hidden; }
+        .loading-track::after { content: ""; display: block; width: 36%; height: 100%; background: #d6aa6d; animation: loadingTravel 1.6s ease-in-out infinite; }
+        @keyframes loadingTravel { from { transform: translateX(-110%); } to { transform: translateX(390%); } }
+
+        .case-dialog {
+            position: absolute; inset: 0; z-index: 72; display: none;
+        }
+        .case-dialog.show { display: block; }
+        .case-dialog .bubble { pointer-events: auto; }
+        .case-caption span {
+            display: inline-block; opacity: 0; transform: translateY(65%);
+            animation: captionRoll .26s cubic-bezier(.2,.75,.3,1) forwards;
+        }
+        @keyframes captionRoll { to { opacity: 1; transform: translateY(0); } }
+        .case-yes {
+            display: block; width: 100%; padding: 4px 8px; border: 0;
+            background: transparent; color: var(--paper);
+            font: 400 20px "HuiwenMincho","Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;
+            letter-spacing: 3px; cursor: pointer;
+        }
+        .case-yes:hover { color: var(--lamp); }
+        .bubble {
+            position: absolute;
+            transform: translate(-50%, -50%) scale(.72);
+            width: clamp(160px, 52vw, 320px);
+            min-height: 54px;
+            padding: 13px 17px;
+            border: 1px solid var(--gold-line);
+            border-radius: 16px;
+            background: rgba(22,16,11,.9);
+            box-shadow: 0 10px 24px rgba(0,0,0,.5);
+            opacity: 0; pointer-events: none;
+            transition: opacity .4s ease, transform .4s cubic-bezier(.2,.9,.3,1.25);
+        }
+        .bubble.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        .case-dialog .case-question {
+            left: 50%; top: 82%; width: min(85vw, 1050px);
+            min-height: clamp(140px, 19vh, 205px);
+            padding: 28px clamp(22px, 6vw, 72px);
+            display: flex; align-items: center; text-align: left;
+            border-radius: 16px;
+            box-shadow: inset 0 0 0 4px rgba(202,172,125,.12), 0 10px 24px rgba(0,0,0,.5);
+        }
+        .case-dialog .case-question::before {
+            content: ""; position: absolute; inset: 5px;
+            border: 1px solid rgba(202,172,125,.34); border-radius: 12px;
+            pointer-events: none;
+        }
+        .case-dialog .case-question::after { display: none; }
+        .case-dialog .case-question .bubble-text {
+            font-size: clamp(18px, 3vw, 34px);
+            line-height: 1.55; letter-spacing: .06em;
+        }
+        .case-dialog .case-choice {
+            left: 50%; top: 50%; width: clamp(140px, 24vw, 190px);
+            min-height: 0; padding: 10px 14px; text-align: center;
+            border-radius: 16px; background: rgba(22,16,11,.9);
+            box-shadow: inset 0 0 0 4px rgba(202,172,125,.12), 0 10px 24px rgba(0,0,0,.5);
+            transition: opacity 1.55s ease, transform 1.55s cubic-bezier(.2,.7,.3,1);
+        }
+        .case-dialog .case-choice::before {
+            content: ""; position: absolute; inset: 5px;
+            border: 1px solid rgba(202,172,125,.34); border-radius: 12px;
+            pointer-events: none;
+        }
+        .case-dialog .case-choice::after { display: none; }
+        .case-dialog .case-choice .case-yes { position: relative; z-index: 1; }
+        .case-dialog .case-choice.on {
+            animation: choiceJump .95s ease-in-out 1.55s infinite;
+        }
+        @keyframes choiceJump {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, calc(-50% - 9px)) scale(1.03); }
+        }
+        @media (max-width: 600px) {
+            .case-dialog .case-question {
+                width: 88vw; top: 80%; min-height: clamp(125px, 18vh, 160px);
+                padding: 22px 24px;
+            }
+            .case-dialog .case-question .bubble-text { font-size: clamp(17px, 4.5vw, 23px); }
+            .case-dialog .case-choice { width: 150px; }
+        }
+        .bubble::after {
+            content: ""; position: absolute;
+            width: 11px; height: 11px;
+            background: rgba(22,16,11,.92);
+        }
+        .bubble.t-b::after {
+            bottom: -6px; left: var(--tail-x, 50%);
+            transform: translateX(-50%) rotate(45deg);
+            border-right: 1px solid var(--gold-line);
+            border-bottom: 1px solid var(--gold-line);
+        }
+        .bubble.t-t::after {
+            top: -6px; left: var(--tail-x, 50%);
+            transform: translateX(-50%) rotate(45deg);
+            border-left: 1px solid var(--gold-line);
+            border-top: 1px solid var(--gold-line);
+        }
+        .bubble-text {
+            display: block;
+            font-family: "HuiwenMincho","Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;
+            font-size: clamp(13px, 3.5vw, 17px);
+            color: var(--paper);
+            line-height: 1.8; letter-spacing: 1px;
+        }
+        .bubble-text::after {
+            content: "▍"; color: var(--lamp); opacity: .4; margin-left: 1px;
+        }
+
+        @media (max-width: 768px) {
+            .title-container { top: 42%; }
+            .calligraphy-text { max-width: 95%; }
+            .subtitle-image { max-width: 55%; }
+            .scroll-arrow svg { width: 25px; height: 35px; }
+            .scroll-arrow { bottom: 30px; }
+        }
+        @media (max-width: 480px) {
+            .title-container { top: 40%; }
+            .calligraphy-text { max-width: 98%; }
+            .subtitle-image { max-width: 55%; }
+            .scroll-arrow svg { width: 22px; height: 30px; }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <!-- 第一页：标题页 -->
+        <div id="page1">
+            <div class="background-image"></div>
+            <div class="title-container">
+                <div class="main-title-area">
+                    <div class="calligraphy-text">
+                        <img src="images/title-main.png" alt="物语长征">
+                    </div>
+                    <div class="subtitle-image">
+                        <img src="images/title-sub.png" alt="不灭的信仰">
+                    </div>
+                </div>
+            </div>
+            <div class="enter-btn" onclick="goToPage2()">点击进入</div>
+        </div>
+
+        <!-- 第二页：博物馆页 -->
+        <div id="page2">
+            <div class="museum-image active" id="img1"></div>
+            <div class="museum-image" id="img2"></div>
+            <div class="museum-image" id="img3"></div>
+            <div class="museum-image" id="img4"></div>
+
+            <div class="scene-scrim" id="sceneScrim"></div>
+            <div class="black-flash" id="blackFlash"></div>
+
+            <!-- 依示例图从左向右：摇光→开阳→玉衡→天权→天玑→天璇→天枢 -->
+            <div class="dipper-layer" id="dipperLayer">
+                <svg class="dipper-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <polyline pathLength="100" vector-effect="non-scaling-stroke"
+                              points="10,43 29,38 42,42 57,47 63,58 86,56 88,41"/>
+                </svg>
+                <div class="artifact-slot" style="left:16%; top:45%"><img src="images/artifact-1.png" alt="铁索"></div>
+                <div class="artifact-slot" style="left:33%; top:41%"><img src="images/artifact-2.png" alt="鱼钩"></div>
+                <div class="artifact-slot" style="left:46%; top:45%"><img src="images/artifact-3.png" alt="被子"></div>
+                <div class="artifact-slot" style="left:59%; top:49%"><img src="images/artifact-4.png" alt="草鞋"></div>
+                <div class="artifact-slot" style="left:64%; top:60%"><img src="images/artifact-5.png" alt="军号"></div>
+                <div class="artifact-slot" style="left:83%; top:58%"><img src="images/artifact-6.png" alt="马灯"></div>
+                <div class="artifact-slot" style="left:85%; top:43%"><img src="images/artifact-7.png" alt="皮带"></div>
+            </div>
+
+            <div class="artifact-dialog" id="artifactDialog" onclick="advanceDialogue()">
+                <div class="bubble t-b" style="left:18%; top:20%; --tail-x:48%"><span class="bubble-text"></span></div>
+                <div class="bubble t-t" style="left:30%; top:76%; --tail-x:55%"><span class="bubble-text"></span></div>
+                <div class="bubble t-b" style="left:45%; top:20%; --tail-x:50%"><span class="bubble-text"></span></div>
+                <div class="bubble t-t" style="left:65%; top:79%; --tail-x:45%"><span class="bubble-text"></span></div>
+                <div class="bubble t-t" style="left:48%; top:82%; --tail-x:70%"><span class="bubble-text"></span></div>
+                <div class="bubble t-b" style="left:72%; top:20%; --tail-x:52%"><span class="bubble-text"></span></div>
+                <div class="bubble t-b" style="left:74%; top:18%; --tail-x:58%"><span class="bubble-text"></span></div>
+            </div>
+
+            <div class="case-pulse" id="casePulse" aria-hidden="true"></div>
+            <button class="case-hotspot" id="caseHotspot" type="button" aria-label="查看右侧第一个展柜" onclick="showCaseDialog()"></button>
+            <div class="case-dialog" id="caseDialog" onclick="closeCaseDialog()">
+                <div class="bubble case-question" id="caseQuestion" onclick="event.stopPropagation()">
+                    <span class="bubble-text" id="caseCaption" aria-live="polite"></span>
+                </div>
+                <div class="bubble case-choice t-t" id="caseChoice" onclick="event.stopPropagation()">
+                    <button class="case-yes" type="button" onclick="acceptCaseVisit(event)">是</button>
+                </div>
+            </div>
+            <div class="video-scene" id="videoScene" aria-hidden="true">
+                <video id="walkVideo" preload="auto" playsinline>
+                    <source src="media/走进.mp4" type="video/mp4">
+                </video>
+                <img id="arrivalPhoto" src="media/视频结束展厅.png" alt="长征博物馆展厅">
+                <img id="litShowcase" src="images/showcase-lit.png" alt="展柜点亮后的展厅">
+                <div class="arrival-drop-zone" id="arrivalDropZone" aria-hidden="true"></div>
+                <div id="showcasePulse" aria-hidden="true"></div>
+                <button id="showcaseHotspot" type="button" aria-label="点击进入下一展区" onclick="enterLoadingPage()"></button>
+                <div class="hand-prompt" id="handPrompt">
+                    <span class="hand-prompt-copy">
+                        <span class="hand-prompt-main">拖动手部</span>
+                        <span class="hand-prompt-action">点亮展柜</span>
+                    </span>
+                </div>
+                <button class="hand-dragger" id="handDragger" type="button" aria-label="拖动手部到展柜区域">
+                    <img src="images/hand-sculpture.png" alt="">
+                </button>
+                <div class="arrival-flash" id="arrivalFlash" aria-hidden="true"></div>
+                <div class="loading-screen" id="loadingScreen" aria-live="polite">
+                    <div class="loading-ring" aria-hidden="true"></div>
+                    <div class="loading-copy">正在进入下一展区</div>
+                    <div class="loading-track" aria-hidden="true"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function goToPage2() {
+            document.getElementById('page1').classList.add('hidden');
+            document.getElementById('page2').classList.add('active');
+            startMuseumAnimation();
+        }
+
+        let currentImage = 1;
+        const totalImages = 4;
+        const displayDuration = 2000;
+
+        function startMuseumAnimation() {
+            setTimeout(showNextImage, displayDuration);
+        }
+
+        function showNextImage() {
+            if (currentImage >= totalImages) {
+                setTimeout(runArtifactScene, 1800);
+                return;
+            }
+            const currentEl = document.getElementById('img' + currentImage);
+            const nextEl = document.getElementById('img' + (currentImage + 1));
+            currentEl.classList.remove('active');
+            currentEl.classList.add('fade-out');
+            nextEl.classList.add('active', 'fade-in');
+            currentImage++;
+            setTimeout(showNextImage, displayDuration);
+        }
+
+        function goToNextPage() {
+            const container = document.querySelector('.page-container');
+            container.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+            container.style.opacity = '0';
+            container.style.transform = 'translateY(-20px)';
+            setTimeout(() => { console.log('进入下一页'); }, 600);
+        }
+
+        const ARTIFACTS = [
+            '要说长征，得先数我们十三根铁索。大渡河上那场火，是红军拿命穿过去的。',
+            '铁索是壮烈，可我钓起过整整一个连的命。草地边上，老班长把自己饿死了。',
+            '你们讲打仗，我讲人心。半条被子剪给老百姓——自己只有一条，也要留下半条。',
+            '二万五千里，是一双一双草鞋踩出来的。我鞋底还沾着金沙江的泥。',
+            '渡江、突破、会师，哪一声不是我先响的？号音一落，人就往前扑。',
+            '可方向是谁定的？遵义那夜的油灯是我。那一点光，转了整个中国的航向。',
+            '别争了。过草地的时候，我们把它煮了、嚼了，分着咽了下去。',
+        ];
+
+        let dialogueIndex = 0;
+        let charCount = 0;
+        let typeTimer = null;
+        let nextTimer = null;
+        let bubbles = null;
+        let activeText = null;
+        let caseTextTimer = null;
+        let caseChoiceTimer = null;
+
+        const artifactSpeech = window.speechSynthesis;
+        let voiceFinished = true;
+        let typingFinished = false;
+        let speechRun = 0;
+
+        function getMandarinVoice() {
+            if (!artifactSpeech) return null;
+            const voices = artifactSpeech.getVoices();
+            const mandarinVoices = voices.filter(voice => /^zh[-_]?(CN|Hans)/i.test(voice.lang));
+            const preferred = mandarinVoices.find(voice =>
+                /(natural|neural|xiaoxiao|xiaoyi|xiaohan|female|女声)/i.test(voice.name)
+            );
+            return preferred
+                || mandarinVoices.find(voice => /^zh[-_]?CN$/i.test(voice.lang))
+                || voices.find(voice => /^zh/i.test(voice.lang))
+                || null;
+        }
+
+        function stopArtifactVoice() {
+            speechRun++;
+            if (artifactSpeech) artifactSpeech.cancel();
+            voiceFinished = true;
+        }
+
+        function playArtifactVoice(i) {
+            stopArtifactVoice();
+            if (!artifactSpeech || !window.SpeechSynthesisUtterance) {
+                voiceFinished = true;
+                scheduleNextWhenReady();
+                return;
+            }
+
+            const run = ++speechRun;
+            const utterance = new SpeechSynthesisUtterance(ARTIFACTS[i]);
+            const voice = getMandarinVoice();
+            utterance.lang = voice?.lang || 'zh-CN';
+            if (voice) utterance.voice = voice;
+            utterance.rate = 0.87;
+            utterance.pitch = 0.98;
+            utterance.volume = 0.94;
+            voiceFinished = false;
+            const finish = () => {
+                if (run !== speechRun) return;
+                voiceFinished = true;
+                scheduleNextWhenReady();
+            };
+            utterance.onend = finish;
+            utterance.onerror = finish;
+            artifactSpeech.speak(utterance);
+        }
+
+        function scheduleNextWhenReady() {
+            if (!typingFinished || !voiceFinished || nextTimer) return;
+            nextTimer = setTimeout(nextLine, 900);
+        }
+
+        function runArtifactScene() {
+            document.getElementById('blackFlash').classList.add('on');
+            setTimeout(() => document.getElementById('sceneScrim').classList.add('on'), 240);
+
+            // 闪黑 1.2s + 变暗 1.4s 走完，再让北斗七星浮现
+            setTimeout(() => {
+                const layer = document.getElementById('dipperLayer');
+                layer.classList.add('drawn');
+                Array.from(layer.querySelectorAll('.artifact-slot')).forEach((slot, i) => {
+                    setTimeout(() => slot.classList.add('on'), i * 180);
+                });
+                setTimeout(startDialogue, ARTIFACTS.length * 180 + 1000);
+            }, 1800);
+        }
+
+        function startDialogue() {
+            const dialog = document.getElementById('artifactDialog');
+            bubbles = dialog.querySelectorAll('.bubble');
+            dialog.classList.add('show');
+            // 等气泡层完成 display 切换，保证淡入过渡生效
+            setTimeout(() => speakLine(0), 60);
+        }
+
+        function speakLine(i) {
+            dialogueIndex = i;
+            charCount = 0;
+            typingFinished = false;
+            clearInterval(typeTimer);
+            clearTimeout(nextTimer);
+
+            const slots = document.querySelectorAll('#dipperLayer .artifact-slot');
+            const artifactIndex = i;
+            const slot = slots[artifactIndex];
+            const bubble = bubbles[artifactIndex];
+            slots.forEach(s => s.classList.remove('speaking'));
+            bubbles.forEach(b => b.classList.remove('on'));
+
+            slot.classList.add('speaking');
+            positionBubble(bubble, slot);
+            bubble.classList.add('on');
+            activeText = bubble.querySelector('.bubble-text');
+            activeText.textContent = '';
+            playArtifactVoice(artifactIndex);
+            typeTimer = setInterval(typeTick, 55);
+        }
+
+        function positionBubble(bubble, slot) {
+            const scene = document.getElementById('page2').getBoundingClientRect();
+            const artifact = slot.getBoundingClientRect();
+            const bubbleWidth = bubble.getBoundingClientRect().width;
+            const artifactX = artifact.left + artifact.width / 2 - scene.left;
+            const artifactY = artifact.top + artifact.height / 2 - scene.top;
+            const halfWidth = bubbleWidth / 2;
+            const x = Math.max(halfWidth + 8, Math.min(scene.width - halfWidth - 8, artifactX));
+            const aboveArtifact = artifactY > scene.height * 0.52;
+            const y = Math.max(scene.height * 0.2, Math.min(scene.height * 0.8,
+                artifactY + (aboveArtifact ? -scene.height * 0.2 : scene.height * 0.2)));
+            const tailX = Math.max(8, Math.min(92, ((artifactX - (x - halfWidth)) / bubbleWidth) * 100));
+
+            bubble.classList.toggle('t-b', aboveArtifact);
+            bubble.classList.toggle('t-t', !aboveArtifact);
+            bubble.style.left = `${(x / scene.width) * 100}%`;
+            bubble.style.top = `${(y / scene.height) * 100}%`;
+            bubble.style.setProperty('--tail-x', `${tailX}%`);
+        }
+
+        function typeTick() {
+            const artifactIndex = dialogueIndex;
+            const line = ARTIFACTS[artifactIndex];
+            charCount++;
+            activeText.textContent = line.slice(0, charCount);
+            if (charCount >= line.length) {
+                clearInterval(typeTimer);
+                typeTimer = null;
+                typingFinished = true;
+                scheduleNextWhenReady();
+            }
+        }
+
+        function advanceDialogue() {
+            if (typeTimer) {
+                clearInterval(typeTimer);
+                typeTimer = null;
+                activeText.textContent = ARTIFACTS[dialogueIndex];
+                typingFinished = true;
+                scheduleNextWhenReady();
+                return;
+            }
+            clearTimeout(nextTimer);
+            nextLine();
+        }
+
+        function nextLine() {
+            if (dialogueIndex + 1 < ARTIFACTS.length) speakLine(dialogueIndex + 1);
+            else endDialogue();
+        }
+
+        function endDialogue() {
+            clearInterval(typeTimer);
+            clearTimeout(nextTimer);
+            stopArtifactVoice();
+            typeTimer = null;
+            nextTimer = null;
+
+            bubbles.forEach(b => b.classList.remove('on'));
+            setTimeout(() => document.getElementById('artifactDialog').classList.remove('show'), 450);
+
+            const layer = document.getElementById('dipperLayer');
+            layer.querySelectorAll('.artifact-slot').forEach(s => s.classList.remove('speaking', 'on'));
+            layer.classList.remove('drawn');
+
+            setTimeout(() => {
+                layer.classList.add('gone');
+                const flash = document.getElementById('blackFlash');
+                flash.classList.remove('on');
+                void flash.offsetWidth;
+                flash.classList.add('on');
+                setTimeout(() => {
+                    document.getElementById('casePulse').classList.add('ready');
+                    document.getElementById('caseHotspot').classList.add('ready');
+                }, 1300);
+            }, 900);
+        }
+
+        function showCaseDialog() {
+            const hotspot = document.getElementById('caseHotspot');
+            const dialog = document.getElementById('caseDialog');
+            const caption = document.getElementById('caseCaption');
+            const question = document.getElementById('caseQuestion');
+            const choice = document.getElementById('caseChoice');
+            const line = '展柜那边好像有声音，要不要去看一眼？';
+
+            hotspot.classList.remove('ready');
+            document.getElementById('casePulse').classList.remove('ready');
+            document.getElementById('sceneScrim').classList.add('prompt-bright');
+            dialog.classList.add('show');
+            question.classList.add('on');
+            choice.classList.remove('on');
+            caption.replaceChildren();
+            let count = 0;
+            clearInterval(caseTextTimer);
+            clearTimeout(caseChoiceTimer);
+            caseTextTimer = setInterval(() => {
+                const char = line.slice(count, ++count);
+                if (char !== ' ') {
+                    const glyph = document.createElement('span');
+                    glyph.textContent = char;
+                    caption.appendChild(glyph);
+                } else {
+                    caption.appendChild(document.createTextNode(char));
+                }
+                if (count >= line.length) {
+                    clearInterval(caseTextTimer);
+                    caseTextTimer = null;
+                    caseChoiceTimer = setTimeout(() => choice.classList.add('on'), 950);
+                }
+            }, 55);
+        }
+
+        function closeCaseDialog() {
+            clearInterval(caseTextTimer);
+            caseTextTimer = null;
+            clearTimeout(caseChoiceTimer);
+            caseChoiceTimer = null;
+            document.getElementById('sceneScrim').classList.remove('prompt-bright');
+            document.getElementById('caseDialog').classList.remove('show');
+        }
+
+        function acceptCaseVisit(event) {
+            event.stopPropagation();
+            closeCaseDialog();
+            const scene = document.getElementById('videoScene');
+            const video = document.getElementById('walkVideo');
+            scene.classList.remove('to-black', 'show-arrival');
+            scene.classList.add('active');
+            video.currentTime = 0;
+            const playback = video.play();
+            if (playback && typeof playback.catch === 'function') {
+                playback.catch(() => endVideoScene());
+            }
+            video.onerror = endVideoScene;
+            video.onended = endVideoScene;
+        }
+
+        // 播放结束：短暂黑闪后淡入展厅照片
+        function endVideoScene() {
+            const scene = document.getElementById('videoScene');
+            const video = document.getElementById('walkVideo');
+            if (!scene.classList.contains('active') || scene.classList.contains('to-black') || scene.classList.contains('show-arrival')) return;
+            video.pause();
+            scene.classList.add('to-black');
+            setTimeout(() => {
+                scene.classList.add('show-arrival');
+                scene.classList.remove('to-black');
+                setTimeout(() => {
+                    document.getElementById('handDragger').classList.add('ready');
+                    document.getElementById('handPrompt').classList.add('ready');
+                }, 550);
+            }, 200);
+        }
+
+        let handDrag = null;
+        const handDragger = document.getElementById('handDragger');
+        handDragger.addEventListener('pointerdown', event => {
+            const scene = document.getElementById('videoScene');
+            if (!scene.classList.contains('show-arrival') || scene.classList.contains('show-lit')) return;
+            event.preventDefault();
+            const handRect = handDragger.getBoundingClientRect();
+            const sceneRect = scene.getBoundingClientRect();
+            handDragger.style.left = `${handRect.left - sceneRect.left}px`;
+            handDragger.style.top = `${handRect.top - sceneRect.top}px`;
+            handDragger.style.right = 'auto';
+            handDragger.style.bottom = 'auto';
+            handDrag = { pointerId: event.pointerId, offsetX: event.clientX - handRect.left, offsetY: event.clientY - handRect.top };
+            handDragger.classList.add('dragging');
+            handDragger.setPointerCapture(event.pointerId);
+        });
+
+        handDragger.addEventListener('pointermove', event => {
+            if (!handDrag || event.pointerId !== handDrag.pointerId) return;
+            const sceneRect = document.getElementById('videoScene').getBoundingClientRect();
+            const handRect = handDragger.getBoundingClientRect();
+            const left = Math.max(0, Math.min(sceneRect.width - handRect.width, event.clientX - sceneRect.left - handDrag.offsetX));
+            const top = Math.max(0, Math.min(sceneRect.height - handRect.height, event.clientY - sceneRect.top - handDrag.offsetY));
+            handDragger.style.left = `${left}px`;
+            handDragger.style.top = `${top}px`;
+        });
+
+        function finishHandDrag(event) {
+            if (!handDrag || event.pointerId !== handDrag.pointerId) return;
+            const handRect = handDragger.getBoundingClientRect();
+            const targetRect = document.getElementById('arrivalDropZone').getBoundingClientRect();
+            const handCenterX = handRect.left + handRect.width / 2;
+            const handCenterY = handRect.top + handRect.height / 2;
+            const reachedShowcase = handCenterX >= targetRect.left && handCenterX <= targetRect.right &&
+                handCenterY >= targetRect.top && handCenterY <= targetRect.bottom;
+            handDrag = null;
+            handDragger.classList.remove('dragging');
+            if (reachedShowcase) {
+                lightShowcase();
+            } else {
+                handDragger.style.left = '';
+                handDragger.style.top = '';
+                handDragger.style.right = '2%';
+                handDragger.style.bottom = '3%';
+                const prompt = document.getElementById('handPrompt');
+                prompt.querySelector('.hand-prompt-main').textContent = '再试一次';
+                prompt.querySelector('.hand-prompt-action').textContent = '拖向展柜';
+                setTimeout(() => {
+                    prompt.querySelector('.hand-prompt-main').textContent = '拖动手部';
+                    prompt.querySelector('.hand-prompt-action').textContent = '点亮展柜';
+                }, 1500);
+            }
+        }
+
+        handDragger.addEventListener('pointerup', finishHandDrag);
+        handDragger.addEventListener('pointercancel', finishHandDrag);
+
+        function lightShowcase() {
+            const scene = document.getElementById('videoScene');
+            if (scene.classList.contains('show-lit')) return;
+            document.getElementById('handDragger').classList.remove('ready');
+            document.getElementById('handPrompt').classList.remove('ready');
+            const flash = document.getElementById('arrivalFlash');
+            flash.classList.remove('on');
+            void flash.offsetWidth;
+            flash.classList.add('on');
+            setTimeout(() => scene.classList.add('show-lit'), 200);
+            setTimeout(() => {
+                document.getElementById('showcasePulse').classList.add('ready');
+                document.getElementById('showcaseHotspot').classList.add('ready');
+            }, 1150);
+        }
+
+        function enterLoadingPage() {
+            document.getElementById('showcasePulse').classList.remove('ready');
+            document.getElementById('showcaseHotspot').classList.remove('ready');
+            document.getElementById('loadingScreen').classList.add('show');
+        }
+
+        let touchStartY = 0, touchEndY = 0;
+        document.addEventListener('touchstart', (e) => { touchStartY = e.touches[0].clientY; });
+        document.addEventListener('touchend', (e) => {
+            touchEndY = e.changedTouches[0].clientY;
+            if (touchStartY - touchEndY > 50) {
+                if (!document.getElementById('page1').classList.contains('hidden')) {
+                    goToPage2();
+                } else {
+                    goToNextPage();
+                }
+            }
+        });
+
+        window.addEventListener('load', () => {
+            ['images/background.png','images/title-main.png','images/title-sub.png','images/showcase-lit.png',
+             'images/hand-sculpture.png',
+             'images/museum-1.png','images/museum-2.png','images/museum-3.png','images/museum-4.jpg',
+             'images/artifact-1.png','images/artifact-2.png','images/artifact-3.png','images/artifact-4.png',
+             'images/artifact-5.png','images/artifact-6.png','images/artifact-7.png'
+            ].forEach(src => { const img = new Image(); img.src = src; });
+        });
+    </script>
+</body>
+</html>
+
