@@ -441,22 +441,16 @@
             .scroll-arrow svg { width: 22px; height: 30px; }
         }
 
-        /* 手机横屏使用居中的 16:9 画布；电脑布局维持原有尺寸规则 */
+        /* 手机横屏铺满可视屏幕；电脑布局维持原有尺寸规则 */
         @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
             .page-container {
-                position: absolute;
-                top: 50%;
-                left: 50%;
-                width: min(100vw, calc(100vh * 16 / 9));
-                height: min(100vh, calc(100vw * 9 / 16));
-                aspect-ratio: 16 / 9;
-                transform: translate(-50%, -50%);
-            }
-            @supports (height: 100svh) {
-                .page-container {
-                    width: min(100vw, calc(100svh * 16 / 9));
-                    height: min(100svh, calc(100vw * 9 / 16));
-                }
+                position: fixed;
+                inset: 0;
+                width: 100vw;
+                height: 100vh;
+                height: 100dvh;
+                aspect-ratio: auto;
+                transform: none;
             }
         }
 
