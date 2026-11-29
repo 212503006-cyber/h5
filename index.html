@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>物语长征——不灭的信仰</title>
+    <link rel="preload" as="image" href="images/background.png" fetchpriority="high">
     <style>
         @font-face {
             font-family: "HuiwenMincho";
@@ -78,7 +79,7 @@
             background: linear-gradient(102deg, rgba(26,19,12,.8), rgba(74,50,28,.4) 46%, rgba(22,16,11,.78));
             box-shadow: inset 0 1px 0 rgba(255,235,190,.09), 0 14px 26px rgba(0,0,0,.45);
             color: var(--paper);
-            font-family: "HuiwenMincho","Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;
+            font-family: "Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;
             font-size: 18px;
             letter-spacing: 6px;
             transition: border-color .35s, box-shadow .35s;
@@ -116,11 +117,6 @@
         .museum-image.active { opacity: 1; z-index: 2; }
         .museum-image.fade-out { opacity: 0; transition: opacity 2s ease-in-out; }
         .museum-image.fade-in { opacity: 1; transition: opacity 2s ease-in-out; }
-
-        #img1 { background-image: url('images/museum-1.png'); }
-        #img2 { background-image: url('images/museum-2.png'); }
-        #img3 { background-image: url('images/museum-3.png'); }
-        #img4 { background-image: url('images/museum-4.jpg'); }
 
         /* 文物对话：一闪黑 + 整体变暗 */
         .black-flash {
@@ -202,7 +198,7 @@
 
         .case-pulse {
             position: absolute; inset: 0; z-index: 64; pointer-events: none;
-            background: url('images/museum-4.jpg') center / cover no-repeat;
+            background-position: center; background-size: cover; background-repeat: no-repeat;
             clip-path: polygon(79.5% 57.6%, 84.7% 57.6%, 84.8% 69.9%, 84.5% 70.7%, 79.3% 70.7%, 79.4% 68.2%);
             opacity: 0; filter: brightness(1.75) sepia(.3) saturate(1.25);
         }
@@ -266,7 +262,7 @@
         .hand-prompt {
             position: absolute; right: 2.3%; bottom: calc(min(40vh, 380px) + 6vh); z-index: 6;
             display: flex; align-items: center; gap: 9px; max-width: 44vw;
-            color: #fff0d1; font: 600 clamp(22px, 2.3vw, 34px) "HuiwenMincho","Songti SC","STSong","SimSun",serif;
+            color: #fff0d1; font: 600 clamp(22px, 2.3vw, 34px) "Songti SC","STSong","SimSun",serif;
             letter-spacing: 3px; line-height: 1.4; text-align: left;
             opacity: 0; pointer-events: none; transform: translateY(9px);
             transition: opacity .5s ease, transform .5s ease;
@@ -286,7 +282,7 @@
         }
         #showcasePulse {
             position: absolute; inset: 0; z-index: 3; pointer-events: none;
-            background: url('images/showcase-lit.png') center / cover no-repeat;
+            background-position: center; background-size: cover; background-repeat: no-repeat;
             clip-path: polygon(33.8% 48.8%, 72% 48.8%, 72% 80.5%, 33.8% 80.5%);
             opacity: 0; filter: brightness(1.65) saturate(1.16);
         }
@@ -316,7 +312,7 @@
             border-top-color: #e8b36a; border-radius: 50%; animation: loadingSpin 1s linear infinite;
         }
         @keyframes loadingSpin { to { transform: rotate(360deg); } }
-        .loading-copy { font: 22px "HuiwenMincho","Songti SC","STSong","SimSun",serif; letter-spacing: 4px; }
+        .loading-copy { font: 22px "Songti SC","STSong","SimSun",serif; letter-spacing: 4px; }
         .loading-track { width: min(240px, 42vw); height: 2px; background: rgba(232,179,106,.2); overflow: hidden; }
         .loading-track::after { content: ""; display: block; width: 36%; height: 100%; background: #d6aa6d; animation: loadingTravel 1.6s ease-in-out infinite; }
         @keyframes loadingTravel { from { transform: translateX(-110%); } to { transform: translateX(390%); } }
@@ -467,7 +463,7 @@
                 padding: 24px;
                 background: #08090b;
                 color: #ead8b3;
-                font: 20px "HuiwenMincho", "Songti SC", "STSong", serif;
+                font: 20px "Songti SC", "STSong", serif;
                 letter-spacing: 2px;
                 text-align: center;
             }
@@ -509,13 +505,13 @@
                     <polyline pathLength="100" vector-effect="non-scaling-stroke"
                               points="10,43 29,38 42,42 57,47 63,58 86,56 88,41"/>
                 </svg>
-                <div class="artifact-slot" style="left:16%; top:45%"><img src="images/artifact-1.png" alt="铁索"></div>
-                <div class="artifact-slot" style="left:33%; top:41%"><img src="images/artifact-2.png" alt="鱼钩"></div>
-                <div class="artifact-slot" style="left:46%; top:45%"><img src="images/artifact-3.png" alt="被子"></div>
-                <div class="artifact-slot" style="left:59%; top:49%"><img src="images/artifact-4.png" alt="草鞋"></div>
-                <div class="artifact-slot" style="left:64%; top:60%"><img src="images/artifact-5.png" alt="军号"></div>
-                <div class="artifact-slot" style="left:83%; top:58%"><img src="images/artifact-6.png" alt="马灯"></div>
-                <div class="artifact-slot" style="left:85%; top:43%"><img src="images/artifact-7.png" alt="皮带"></div>
+                <div class="artifact-slot" style="left:16%; top:45%"><img data-src="images/artifact-1.png" alt="铁索"></div>
+                <div class="artifact-slot" style="left:33%; top:41%"><img data-src="images/artifact-2.png" alt="鱼钩"></div>
+                <div class="artifact-slot" style="left:46%; top:45%"><img data-src="images/artifact-3.png" alt="被子"></div>
+                <div class="artifact-slot" style="left:59%; top:49%"><img data-src="images/artifact-4.png" alt="草鞋"></div>
+                <div class="artifact-slot" style="left:64%; top:60%"><img data-src="images/artifact-5.png" alt="军号"></div>
+                <div class="artifact-slot" style="left:83%; top:58%"><img data-src="images/artifact-6.png" alt="马灯"></div>
+                <div class="artifact-slot" style="left:85%; top:43%"><img data-src="images/artifact-7.png" alt="皮带"></div>
             </div>
 
             <div class="artifact-dialog" id="artifactDialog" onclick="advanceDialogue()">
@@ -539,11 +535,11 @@
                 </div>
             </div>
             <div class="video-scene" id="videoScene" aria-hidden="true">
-                <video id="walkVideo" preload="auto" playsinline>
+                <video id="walkVideo" preload="metadata" playsinline>
                     <source src="media/走进.mp4" type="video/mp4">
                 </video>
-                <img id="arrivalPhoto" src="media/视频结束展厅.png" alt="长征博物馆展厅">
-                <img id="litShowcase" src="images/showcase-lit.png" alt="展柜点亮后的展厅">
+                <img id="arrivalPhoto" data-src="media/视频结束展厅.png" alt="长征博物馆展厅">
+                <img id="litShowcase" data-src="images/showcase-lit.png" alt="展柜点亮后的展厅">
                 <div class="arrival-drop-zone" id="arrivalDropZone" aria-hidden="true"></div>
                 <div id="showcasePulse" aria-hidden="true"></div>
                 <button id="showcaseHotspot" type="button" aria-label="点击进入下一展区" onclick="enterLoadingPage()"></button>
@@ -554,7 +550,7 @@
                     </span>
                 </div>
                 <button class="hand-dragger" id="handDragger" type="button" aria-label="拖动手部到展柜区域">
-                    <img src="images/hand-sculpture.png" alt="">
+                    <img data-src="images/hand-sculpture.png" alt="">
                 </button>
                 <div class="arrival-flash" id="arrivalFlash" aria-hidden="true"></div>
                 <div class="loading-screen" id="loadingScreen" aria-live="polite">
@@ -567,6 +563,47 @@
     </div>
 
     <script>
+        const museumImageSources = {
+            1: 'images/museum-1.png',
+            2: 'images/museum-2.png',
+            3: 'images/museum-3.png',
+            4: 'images/museum-4.jpg'
+        };
+
+        function loadDeferredImage(image) {
+            if (typeof image === 'string') image = document.getElementById(image);
+            if (!image) return Promise.resolve(false);
+            if (image._loadPromise) return image._loadPromise;
+            const src = image.dataset.src;
+            if (!src) return Promise.resolve(image.complete);
+            image._loadPromise = new Promise(resolve => {
+                image.onload = () => resolve(true);
+                image.onerror = () => resolve(false);
+                image.src = src;
+                image.removeAttribute('data-src');
+            });
+            return image._loadPromise;
+        }
+
+        function loadMuseumImage(index) {
+            const element = document.getElementById('img' + index);
+            if (element.dataset.loaded === 'true') return Promise.resolve(true);
+            const src = museumImageSources[index];
+            element.dataset.loaded = 'true';
+            return new Promise(resolve => {
+                const image = new Image();
+                image.onload = () => {
+                    element.style.backgroundImage = `url("${src}")`;
+                    resolve(true);
+                };
+                image.onerror = () => {
+                    element.style.backgroundImage = `url("${src}")`;
+                    resolve(false);
+                };
+                image.src = src;
+            });
+        }
+
         function goToPage2() {
             document.getElementById('page1').classList.add('hidden');
             document.getElementById('page2').classList.add('active');
@@ -578,20 +615,22 @@
         const displayDuration = 2000;
 
         function startMuseumAnimation() {
-            setTimeout(showNextImage, displayDuration);
+            loadMuseumImage(currentImage).then(() => setTimeout(showNextImage, displayDuration));
         }
 
-        function showNextImage() {
+        async function showNextImage() {
             if (currentImage >= totalImages) {
                 setTimeout(runArtifactScene, 1800);
                 return;
             }
+            const nextIndex = currentImage + 1;
+            await loadMuseumImage(nextIndex);
             const currentEl = document.getElementById('img' + currentImage);
-            const nextEl = document.getElementById('img' + (currentImage + 1));
+            const nextEl = document.getElementById('img' + nextIndex);
             currentEl.classList.remove('active');
             currentEl.classList.add('fade-out');
             nextEl.classList.add('active', 'fade-in');
-            currentImage++;
+            currentImage = nextIndex;
             setTimeout(showNextImage, displayDuration);
         }
 
@@ -682,18 +721,26 @@
             document.getElementById('blackFlash').classList.add('on');
             setTimeout(() => document.getElementById('sceneScrim').classList.add('on'), 240);
 
-            // 闪黑 1.2s + 变暗 1.4s 走完，再让北斗七星浮现
+            // 只在文物登场时加载文物图片，避免它们占用封面下载带宽。
             setTimeout(() => {
                 const layer = document.getElementById('dipperLayer');
                 layer.classList.add('drawn');
-                Array.from(layer.querySelectorAll('.artifact-slot')).forEach((slot, i) => {
-                    setTimeout(() => slot.classList.add('on'), i * 180);
-                });
-                setTimeout(startDialogue, ARTIFACTS.length * 180 + 1000);
+                const reveals = Array.from(layer.querySelectorAll('.artifact-slot')).map((slot, i) =>
+                    new Promise(resolve => {
+                        setTimeout(() => {
+                            loadDeferredImage(slot.querySelector('img')).then(() => {
+                                slot.classList.add('on');
+                                resolve();
+                            });
+                        }, i * 180);
+                    })
+                );
+                Promise.all(reveals).then(() => setTimeout(startDialogue, 1000));
             }, 1800);
         }
 
         function startDialogue() {
+            document.body.classList.add('museum-copy');
             const dialog = document.getElementById('artifactDialog');
             bubbles = dialog.querySelectorAll('.bubble');
             dialog.classList.add('show');
@@ -796,7 +843,9 @@
                 void flash.offsetWidth;
                 flash.classList.add('on');
                 setTimeout(() => {
-                    document.getElementById('casePulse').classList.add('ready');
+                    const pulse = document.getElementById('casePulse');
+                    pulse.style.backgroundImage = 'url("images/museum-4.jpg")';
+                    pulse.classList.add('ready');
                     document.getElementById('caseHotspot').classList.add('ready');
                 }, 1300);
             }, 900);
@@ -809,6 +858,9 @@
             const question = document.getElementById('caseQuestion');
             const choice = document.getElementById('caseChoice');
             const line = '展柜那边好像有声音，要不要去看一眼？';
+            const walkVideo = document.getElementById('walkVideo');
+            walkVideo.preload = 'auto';
+            walkVideo.load();
 
             hotspot.classList.remove('ready');
             document.getElementById('casePulse').classList.remove('ready');
@@ -851,6 +903,8 @@
             closeCaseDialog();
             const scene = document.getElementById('videoScene');
             const video = document.getElementById('walkVideo');
+            loadDeferredImage('arrivalPhoto');
+            loadDeferredImage(document.querySelector('#handDragger img'));
             scene.classList.remove('to-black', 'show-arrival');
             scene.classList.add('active');
             video.currentTime = 0;
@@ -941,6 +995,11 @@
             if (scene.classList.contains('show-lit')) return;
             document.getElementById('handDragger').classList.remove('ready');
             document.getElementById('handPrompt').classList.remove('ready');
+            const litImage = document.getElementById('litShowcase');
+            const showcasePulse = document.getElementById('showcasePulse');
+            loadDeferredImage(litImage).then(() => {
+                showcasePulse.style.backgroundImage = 'url("images/showcase-lit.png")';
+            });
             const flash = document.getElementById('arrivalFlash');
             flash.classList.remove('on');
             void flash.offsetWidth;
@@ -971,14 +1030,7 @@
             }
         });
 
-        window.addEventListener('load', () => {
-            ['images/background.png','images/title-main.png','images/title-sub.png','images/showcase-lit.png',
-             'images/hand-sculpture.png',
-             'images/museum-1.png','images/museum-2.png','images/museum-3.png','images/museum-4.jpg',
-             'images/artifact-1.png','images/artifact-2.png','images/artifact-3.png','images/artifact-4.png',
-             'images/artifact-5.png','images/artifact-6.png','images/artifact-7.png'
-            ].forEach(src => { const img = new Image(); img.src = src; });
-        });
+
     </script>
 </body>
 </html>
