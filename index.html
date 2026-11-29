@@ -905,6 +905,9 @@
             const video = document.getElementById('walkVideo');
             loadDeferredImage('arrivalPhoto');
             loadDeferredImage(document.querySelector('#handDragger img'));
+            loadDeferredImage('litShowcase').then(() => {
+                document.getElementById('showcasePulse').style.backgroundImage = 'url("images/showcase-lit.png")';
+            });
             scene.classList.remove('to-black', 'show-arrival');
             scene.classList.add('active');
             video.currentTime = 0;
