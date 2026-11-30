@@ -227,17 +227,17 @@
             transition: opacity .9s ease;
         }
         .video-scene video {
-            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
             transition: opacity 1.2s ease;
         }
         .video-scene #arrivalPhoto {
-            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
             opacity: 0; pointer-events: none; transition: opacity .9s ease;
         }
         .video-scene.show-arrival video { opacity: 0; transition: none; }
         .video-scene.show-arrival #arrivalPhoto { opacity: 1; }
         .video-scene #litShowcase {
-            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+            position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
             opacity: 0; pointer-events: none; transition: opacity .9s ease;
         }
         .video-scene.show-lit #arrivalPhoto { opacity: 0; transition: none; }
@@ -437,16 +437,22 @@
             .scroll-arrow svg { width: 22px; height: 30px; }
         }
 
-        /* 手机横屏铺满可视屏幕；电脑布局维持原有尺寸规则 */
+        /* 手机横屏采用 16:9 画布，素材完整等比显示；桌面规则不变 */
         @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
             .page-container {
                 position: fixed;
-                inset: 0;
-                width: 100vw;
-                height: 100vh;
-                height: 100dvh;
-                aspect-ratio: auto;
-                transform: none;
+                top: 50%;
+                left: 50%;
+                width: min(100vw, calc(100vh * 16 / 9));
+                height: min(100vh, calc(100vw * 9 / 16));
+                aspect-ratio: 16 / 9;
+                transform: translate(-50%, -50%);
+            }
+            @supports (height: 100dvh) {
+                .page-container {
+                    width: min(100vw, calc(100dvh * 16 / 9));
+                    height: min(100dvh, calc(100vw * 9 / 16));
+                }
             }
         }
 
